@@ -1,95 +1,234 @@
 
-KICKS DOWN FESTIVAL
-HomeNominees & VotingEvent DetailsPromoters
-VOTE NOWMENU
-CONTAINER BOYS PRESENT
-KICKS DOWN
-& AWARD
-CONCERT
-Celebrating style, culture and the people who make the scene. Meet the junior and senior nominees and support your favourites.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kicks Down Festival | Official Voting</title>
+    <meta name="description" content="Vote for your favourite nominees at Kicks Down Festival 2026.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
 
-EXPLORE NOMINEESEVENT INFORMATION
-Kicks Down and Award Concert event poster
-27 DEC 2026DATE
-GH₵30TICKET
-HIGH GRADE PUBVENUE
-THE PEOPLE IN THE SPOTLIGHT
-MEET THE NOMINEES
-Select a category, choose your nominee and cast your vote.
+<header class="topbar">
+    <div class="wrap nav">
+        <a href="/" class="logo">KICKS DOWN <span>FESTIVAL</span></a>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#nominees">Vote</a>
+            <a href="#event">Event Details</a>
+        </nav>
+    </div>
+</header>
 
-{{ 'VOTING IS OPEN' if voting_open else 'VOTING IS CURRENTLY CLOSED' }}
-{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}
-{% for category,message in messages %}
-{{ message }}
-{% endfor %}
-{% endif %}{% endwith %}
-JUNIOR SECTIONSENIOR SECTION · PRESSURE KING
-{% for person in junior %}
-{{ person.name }}
-JUNIOR NOMINEE
-{{ person.name }}
-VOTE FOR {{ person.name|upper }}
-{% endfor %}
-{% for person in senior %}
-{{ person.name }}
-SENIOR NOMINEE · PRESSURE KING
-{{ person.name }}
-VOTE FOR {{ person.name|upper }}
-{% endfor %}
-One vote per phone number in each category. A phone number is used to prevent repeat submissions. No OTP verification is currently enabled, so this is not identity verification.
+<main>
+    <section class="hero" id="home">
+        <div class="wrap">
+            <div class="hero-content">
+                <div>
+                    <p class="eyebrow">CONTAINER BOYS PRESENT</p>
+                    <h1>KICKS DOWN<br><span>FESTIVAL 2026</span></h1>
+                    <p>Celebrating talent, music and entertainment.</p>
+                    <a href="#nominees" class="vote-button">VOTE FOR YOUR FAVOURITE</a>
+                </div>
 
-SAVE THE DATE
-ONE NIGHT. BIG ENERGY.
-All the event details in one place.
+                <div class="poster">
+                    <img src="{{ url_for('static', filename='images/event-poster.png') }}"
+                         alt="Kicks Down Festival official event poster">
+                </div>
+            </div>
+        </div>
+    </section>
 
-DATE & TICKET
-Sunday, 27 December 2026
-Ticket: GH₵30
+    <section class="event-strip">
+        <div class="wrap">
+            <p>27 DECEMBER 2026 &nbsp; | &nbsp; HIGH GRADE PUB &nbsp; | &nbsp; TICKET: GH₵30</p>
+        </div>
+    </section>
 
-LOCATION
-High Grade Pub
+    <section class="nominees" id="nominees">
+        <div class="wrap">
+            <div class="section-heading">
+                <p class="eyebrow">YOUR VOTE MATTERS</p>
+                <h2>Choose Your Champion</h2>
 
-DISC JOCKEYS
-DJ Bona
-DJ Sark
+                {% if voting_open %}
+                    <p>Voting is currently open. Select a nominee and cast your vote.</p>
+                {% else %}
+                    <p>Voting is currently closed. Please check back later.</p>
+                {% endif %}
+            </div>
 
-SPONSORS
-Fredrick’s Apple Lounge
-Fresh Kobby Gold Buying Agent
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="alerts">
+                        {% for category, message in messages %}
+                            <div class="alert {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
 
-ORGANIZERS
-Fredrick’s Apple Lounge
-Rash Kobby
+            <div class="category-tabs">
+                <button class="tab active" type="button" onclick="showCategory('junior', this)">
+                    Junior Category
+                </button>
+                <button class="tab" type="button" onclick="showCategory('senior', this)">
+                    Senior Category
+                </button>
+            </div>
 
-PRESENTED BY
-Container Boys
+            <div class="nominee-section" id="junior">
+                <h3>Junior Category</h3>
+                <div class="nominee-grid">
+                    {% for person in junior %}
+                    <article class="card">
+                        <img src="{{ url_for('static', filename='images/' + person.image) }}"
+                             alt="{{ person.name }}" loading="lazy">
+                        <div class="card-content">
+                            <h3>{{ person.name }}</h3>
+                            <button class="vote-button"
+                                type="button"
+                                {% if not voting_open %}disabled{% endif %}
+                                onclick="openVote('{{ person.name }}', 'junior')">
+                                Vote Now
+                            </button>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
 
-POWERING THE EVENT
-OUR PROMOTERS
-All Container Boys
+            <div class="nominee-section hidden" id="senior">
+                <h3>Senior Category / Pressure King</h3>
+                <div class="nominee-grid">
+                    {% for person in senior %}
+                    <article class="card">
+                        <img src="{{ url_for('static', filename='images/' + person.image) }}"
+                             alt="{{ person.name }}" loading="lazy">
+                        <div class="card-content">
+                            <h3>{{ person.name }}</h3>
+                            <button class="vote-button"
+                                type="button"
+                                {% if not voting_open %}disabled{% endif %}
+                                onclick="openVote('{{ person.name }}', 'senior')">
+                                Vote Now
+                            </button>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
 
-Kweku Despite
-38 Kitchen
-AMG Armani
-McBenz
-Mr Money
-Dr Aziz
-Flypee
-Mr Boateng
-4PF Makaveli
-Simple Mission
-GET READY FOR KICKS DOWN
-27 December 2026 · High Grade Pub · GH₵30
+    <section class="info-grid" id="event">
+        <div class="wrap">
+            <div>
+                <p class="eyebrow">SAVE THE DATE</p>
+                <h2>Event Information</h2>
+                <p><strong>Event:</strong> Kicks Down and Award Concert</p>
+                <p><strong>Date:</strong> 27 December 2026</p>
+                <p><strong>Venue:</strong> High Grade Pub</p>
+                <p><strong>Ticket:</strong> GH₵30</p>
+                <p><strong>DJs:</strong> DJ Bona and DJ Sark</p>
+            </div>
+        </div>
+    </section>
 
-SUPPORT YOUR NOMINEE
-KICKS DOWN & AWARD CONCERT
-Presented by Container Boys · © 2026
-Admin
-×
-CAST YOUR VOTE
-Vote for nominee
-Enter your Ghana mobile number. One vote per number in this category.
+    <section class="promoters">
+        <div class="wrap">
+            <h2>Our Promoters</h2>
+            <p>
+                Kweku Despite, 38 Kitchen, AMG Armani, McBenz, Mr Money,
+                Dr Aziz, FlyPee, Mr Boateng, All Container Boys,
+                4PF Makaveli and Simple Mission.
+            </p>
 
-Phone number
-0241234567
-SUBMIT VOTEYour number is stored as a one-way hash for duplicate-vote checks.
+            <h2>Our Sponsors</h2>
+            <p>Fredrick's Apple Lounge and Fresh Kobby Gold Buying Agent.</p>
+
+            <h2>Organizers</h2>
+            <p>Fredrick's Apple Lounge and Rash Kobby.</p>
+        </div>
+    </section>
+
+    <section class="cta-band">
+        <div class="wrap">
+            <h2>Support Your Favourite Nominee</h2>
+            <p>Your vote makes a difference.</p>
+            <a href="#nominees" class="vote-button">CAST YOUR VOTE</a>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="wrap">
+        <p>KICKS DOWN FESTIVAL 2026</p>
+        <p>© 2026 All Rights Reserved.</p>
+        <a href="{{ url_for('admin_login') }}">Admin Login</a>
+    </div>
+</footer>
+
+<div class="modal hidden" id="voteModal">
+    <div class="dialog">
+        <button type="button" class="modal-close" onclick="closeVote()">×</button>
+        <h2>Cast Your Vote</h2>
+        <p id="selectedNominee"></p>
+
+        <form action="{{ url_for('vote') }}" method="POST">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="category" id="voteCategory">
+            <input type="hidden" name="nominee" id="voteNominee">
+
+            <label for="phone">Your Ghana Phone Number</label>
+            <input type="tel" id="phone" name="phone"
+                   placeholder="0241234567" required
+                   pattern="(\+233|233|0)[0-9]{9}">
+
+            <p class="form-note">
+                One vote per phone number in each category.
+            </p>
+
+            <button type="submit" class="vote-button">
+                SUBMIT VOTE
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+function showCategory(category, button) {
+    document.getElementById('junior').classList.toggle('hidden', category !== 'junior');
+    document.getElementById('senior').classList.toggle('hidden', category !== 'senior');
+
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+
+    button.classList.add('active');
+}
+
+function openVote(nominee, category) {
+    document.getElementById('voteNominee').value = nominee;
+    document.getElementById('voteCategory').value = category;
+    document.getElementById('selectedNominee').textContent =
+        'You are voting for ' + nominee;
+
+    document.getElementById('voteModal').classList.remove('hidden');
+}
+
+function closeVote() {
+    document.getElementById('voteModal').classList.add('hidden');
+}
+
+document.getElementById('voteModal').addEventListener('click', function(event) {
+    if (event.target === this) {
+        closeVote();
+    }
+});
+</script>
+
+</body>
+</html>
+
