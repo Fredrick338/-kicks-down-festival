@@ -1,39 +1,267 @@
-KICKS DOWN FESTIVAL
-Voting dashboard
-Monitor votes and control the voting period.
 
-Voting deadline: {{ deadline }}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Kicks Down Festival</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
-{% if deadline_passed %}
-Deadline passed. Voting is permanently closed.
+    <style>
+        body {
+            background: #f1f1f3;
+            color: #151519;
+        }
 
-{% endif %}
-LOG OUT
-{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}
-{{ message }}
-{% endfor %}{% endwith %}
-TOTAL VOTES{{ total }}
-JUNIOR VOTES{{ totals.junior }}
-SENIOR VOTES{{ totals.senior }}
-VOTING STATUS{{ 'OPEN' if is_open else 'CLOSED' }}
-{{ 'CLOSE VOTING' if is_open else 'OPEN VOTING' }}
-EXPORT RESULTS CSV
-{% for category, rows in results.items() %}
-{{ 'Junior Section' if category=='junior' else 'Senior Section · Pressure King' }}
-{% for row in rows %}
-{{ row.nominee }}{{ row.votes }}
-{% endfor %}{% if not rows %}
-No votes recorded yet.
+        .dashboard {
+            width: min(1100px, 94%);
+            margin: 35px auto;
+        }
 
-{% endif %}
-{% endfor %}
-Latest votes
-{% if recent %}
-{% for row in recent %}{% endfor %}
-Category	Nominee	Recorded (UTC)
-{{ row.category|title }}	{{ row.nominee }}	{{ row.created_at }}
-{% else %}
-No votes recorded yet.
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
 
-{% endif %}
-Phone numbers are not shown or exported. Duplicate prevention uses one-way hashes.
+        .dashboard-header h1 {
+            margin: 10px 0;
+        }
+
+        .dashboard-header p {
+            color: #777;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-card, .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e5e5e5;
+        }
+
+        .stat-card span {
+            display: block;
+            color: #777;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .stat-card strong {
+            display: block;
+            font-size: 30px;
+            margin-top: 10px;
+        }
+
+        .panel {
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            font-size: 19px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 13px 0;
+            border-bottom: 1px solid #eee;
+            gap: 15px;
+        }
+
+        .result-row strong {
+            color: #e21b23;
+        }
+
+        .status-open {
+            color: #138a45;
+            font-weight: bold;
+        }
+
+        .status-closed {
+            color: #e21b23;
+            font-weight: bold;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 450px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            color: #777;
+        }
+
+        @media(max-width: 700px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 400px) {
+            .stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-body">
+
+<div class="dashboard">
+
+    <header class="dashboard-header">
+        <div>
+            <a href="/" class="logo">KICKS DOWN <span>FESTIVAL</span></a>
+            <h1>Voting Dashboard</h1>
+            <p>Monitor votes and manage the festival voting period.</p>
+        </div>
+
+        <a href="/" class="button">BACK TO WEBSITE</a>
+    </header>
+
+    <section class="panel">
+        <h2>Voting Information</h2>
+
+        <p>
+            <strong>Voting deadline:</strong>
+            {{ deadline }}
+        </p>
+
+        {% if deadline_passed %}
+            <p class="status-closed">
+                Deadline passed. Voting is permanently closed.
+            </p>
+        {% endif %}
+
+        <p>
+            <strong>Voting status:</strong>
+
+            {% if is_open %}
+                <span class="status-open">OPEN</span>
+            {% else %}
+                <span class="status-closed">CLOSED</span>
+            {% endif %}
+        </p>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <span>TOTAL VOTES</span>
+            <strong>{{ total }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>JUNIOR VOTES</span>
+            <strong>{{ totals.junior }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>SENIOR VOTES</span>
+            <strong>{{ totals.senior }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>VOTING STATUS</span>
+            <strong>
+                {{ 'OPEN' if is_open else 'CLOSED' }}
+            </strong>
+        </div>
+
+    </section>
+
+    <section class="panel">
+        <h2>Voting Results</h2>
+
+        {% for category, rows in results.items() %}
+
+            <h3>
+                {{ 'Junior Section' if category == 'junior' else 'Senior Section · Pressure King' }}
+            </h3>
+
+            {% for row in rows %}
+                <div class="result-row">
+                    <span>{{ row.nominee }}</span>
+                    <strong>{{ row.votes }} votes</strong>
+                </div>
+            {% else %}
+                <p>No votes recorded yet.</p>
+            {% endfor %}
+
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <h2>Latest Votes</h2>
+
+        {% if recent %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Nominee</th>
+                            <th>Recorded (UTC)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in recent %}
+                            <tr>
+                                <td>{{ row.category|title }}</td>
+                                <td>{{ row.nominee }}</td>
+                                <td>{{ row.created_at }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No votes recorded yet.</p>
+        {% endif %}
+    </section>
+
+    <footer class="footer">
+        Phone numbers are not displayed.
+        <br>
+        Kicks Down Festival 2026
+    </footer>
+
+</div>
+
+</body>
+</html>
