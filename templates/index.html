@@ -221,7 +221,8 @@ function openVote(nominee, category) {
     document.getElementById('selectedNominee').textContent =
         'You are voting for ' + nominee;
 
-    document.getElementById('voteModal').classList.remove('hidden');
+    document.getElementById('voteModal').style.display = 'flex';
+document.getElementById('voteModal').classList.remove('hidden');
 }
 
 function closeVote() {
