@@ -1,0 +1,39 @@
+KICKS DOWN FESTIVAL
+Voting dashboard
+Monitor votes and control the voting period.
+
+Voting deadline: {{ deadline }}
+
+{% if deadline_passed %}
+Deadline passed. Voting is permanently closed.
+
+{% endif %}
+LOG OUT
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}
+{{ message }}
+{% endfor %}{% endwith %}
+TOTAL VOTES{{ total }}
+JUNIOR VOTES{{ totals.junior }}
+SENIOR VOTES{{ totals.senior }}
+VOTING STATUS{{ 'OPEN' if is_open else 'CLOSED' }}
+{{ 'CLOSE VOTING' if is_open else 'OPEN VOTING' }}
+EXPORT RESULTS CSV
+{% for category, rows in results.items() %}
+{{ 'Junior Section' if category=='junior' else 'Senior Section · Pressure King' }}
+{% for row in rows %}
+{{ row.nominee }}{{ row.votes }}
+{% endfor %}{% if not rows %}
+No votes recorded yet.
+
+{% endif %}
+{% endfor %}
+Latest votes
+{% if recent %}
+{% for row in recent %}{% endfor %}
+Category	Nominee	Recorded (UTC)
+{{ row.category|title }}	{{ row.nominee }}	{{ row.created_at }}
+{% else %}
+No votes recorded yet.
+
+{% endif %}
+Phone numbers are not shown or exported. Duplicate prevention uses one-way hashes.
