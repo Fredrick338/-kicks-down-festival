@@ -1,10 +1,44 @@
-KICKS DOWN FESTIVAL
-Admin login
-Sign in to manage voting and view results.
 
-{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}
-{{ message }}
-{% endfor %}{% endwith %}
-Admin password
-SIGN IN
-← Back to website
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Kicks Down Festival</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-body">
+
+    <div class="login-card">
+        <a href="/" class="logo">KICKS DOWN <span>FESTIVAL</span></a>
+
+        <h1>Admin Login</h1>
+        <p>Sign in to manage voting and view results.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('admin_login') }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+
+            <label for="password">Admin PIN</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter admin PIN"
+                required
+                autofocus
+            >
+
+            <button type="submit" class="button full">UNLOCK ADMIN DASHBOARD</button>
+        </form>
+
+        <a href="/" class="back-link">← Back to website</a>
+    </div>
+
+</body>
+</html>
