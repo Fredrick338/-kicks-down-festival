@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,52 +11,59 @@
 
 <header class="topbar">
     <div class="wrap nav">
-        <a href="/" class="logo">KICKS DOWN <span>FESTIVAL</span></a>
-        <nav>
+        <a href="#home" class="logo">KICKS DOWN <span>FESTIVAL</span></a>
+        <nav id="navlinks">
             <a href="#home">Home</a>
             <a href="#nominees">Vote</a>
             <a href="#event">Event Details</a>
+            <a href="#promoters">Promoters</a>
         </nav>
+        <a href="#nominees" class="nav-cta">VOTE NOW</a>
+        <button type="button" class="menu" onclick="document.getElementById('navlinks').classList.toggle('open')">MENU</button>
     </div>
 </header>
 
-<main>
-    <section class="hero" id="home">
-        <div class="wrap">
-            <div class="hero-content">
-                <div>
-                    <p class="eyebrow">CONTAINER BOYS PRESENT</p>
-                    <h1>KICKS DOWN<br><span>FESTIVAL 2026</span></h1>
-                    <p>Celebrating talent, music and entertainment.</p>
-                   <a href="#nominees" class="vote-button">VOTE FOR YOUR FAVOURITE</a>
-
-
-
-                <div class="poster">
-                   <img src="{{ url_for('static', filename='images/kicks-logo.png.webp') }}" alt="Kicks Down Festival Logo">
-                        
+<main id="home">
+    <section class="hero">
+        <div class="wrap hero-grid">
+            <div>
+                <p class="eyebrow">CONTAINER BOYS PRESENT</p>
+                <h1>KICKS DOWN<br><span>FESTIVAL 2026</span></h1>
+                <p>Celebrating talent, music and entertainment.</p>
+                <div class="hero-actions">
+                    <a href="#nominees" class="button">VOTE FOR YOUR FAVOURITE</a>
+                    <a href="#event" class="button secondary">EVENT INFORMATION</a>
                 </div>
+            </div>
+            <div class="poster">
+                <img src="{{ url_for('static', filename='images/kicks-logo.png.webp') }}" alt="Kicks Down Festival Logo">
             </div>
         </div>
     </section>
 
-    <section class="event-strip">
-        <div class="wrap">
-            <p>27 DECEMBER 2026 &nbsp; | &nbsp; HIGH GRADE PUB &nbsp; | &nbsp; TICKET: GH₵30</p>
+    <div class="event-strip">
+        <div class="wrap event-facts">
+            <div class="fact"><strong>27 DEC 2026</strong><span>DATE</span></div>
+            <div class="fact"><strong>GH₵30</strong><span>TICKET</span></div>
+            <div class="fact"><strong>HIGH GRADE PUB</strong><span>VENUE</span></div>
         </div>
-    </section>
+    </div>
 
-    <section class="nominees" id="nominees">
+    <section class="section" id="nominees">
         <div class="wrap">
-            <div class="section-heading">
-                <p class="eyebrow">YOUR VOTE MATTERS</p>
+            <div class="section-head">
+                <div class="kicker">YOUR VOTE MATTERS</div>
                 <h2>Choose Your Champion</h2>
-
-                {% if voting_open %}
-                    <p>Voting is currently open. Select a nominee and cast your vote.</p>
-                {% else %}
-                    <p>Voting is currently closed. Please check back later.</p>
-                {% endif %}
+                <p>
+                    {% if voting_open %}
+                        Voting is currently open. Select a nominee and cast your vote.
+                    {% else %}
+                        Voting is currently closed. Please check back later.
+                    {% endif %}
+                </p>
+                <div class="status {{ 'open' if voting_open else 'closed' }}">
+                    {{ 'VOTING IS OPEN' if voting_open else 'VOTING IS CURRENTLY CLOSED' }}
+                </div>
             </div>
 
             {% with messages = get_flashed_messages(with_categories=true) %}
@@ -70,7 +76,7 @@
                 {% endif %}
             {% endwith %}
 
-            <div class="category-tabs">
+            <div class="tabs">
                 <button class="tab active" type="button" onclick="showCategory('junior', this)">
                     Junior Category
                 </button>
@@ -79,19 +85,19 @@
                 </button>
             </div>
 
-            <div class="nominee-section" id="junior">
-                <h3>Junior Category</h3>
+            <div id="junior">
                 <div class="nominee-grid">
                     {% for person in junior %}
                     <article class="card">
                         <img src="{{ url_for('static', filename='images/' + person.image) }}"
                              alt="{{ person.name }}" loading="lazy">
-                        <div class="card-content">
+                        <div class="card-info">
+                            <div class="card-tag">JUNIOR NOMINEE</div>
                             <h3>{{ person.name }}</h3>
                             <button class="vote-button"
                                 type="button"
                                 {% if not voting_open %}disabled{% endif %}
-                                onclick="openVote('{{ person.name }}', 'junior')">
+                                onclick="openVote('{{ person.name|e }}', 'junior')">
                                 Vote Now
                             </button>
                         </div>
@@ -100,19 +106,19 @@
                 </div>
             </div>
 
-            <div class="nominee-section hidden" id="senior">
-                <h3>Senior Category / Pressure King</h3>
+            <div class="hidden" id="senior">
                 <div class="nominee-grid">
                     {% for person in senior %}
                     <article class="card">
                         <img src="{{ url_for('static', filename='images/' + person.image) }}"
                              alt="{{ person.name }}" loading="lazy">
-                        <div class="card-content">
+                        <div class="card-info">
+                            <div class="card-tag">SENIOR NOMINEE · PRESSURE KING</div>
                             <h3>{{ person.name }}</h3>
                             <button class="vote-button"
                                 type="button"
                                 {% if not voting_open %}disabled{% endif %}
-                                onclick="openVote('{{ person.name }}', 'senior')">
+                                onclick="openVote('{{ person.name|e }}', 'senior')">
                                 Vote Now
                             </button>
                         </div>
@@ -123,34 +129,43 @@
         </div>
     </section>
 
-    <section class="info-grid" id="event">
+    <section class="section light" id="event">
         <div class="wrap">
-            <div>
-                <p class="eyebrow">SAVE THE DATE</p>
+            <div class="section-head">
+                <div class="kicker">SAVE THE DATE</div>
                 <h2>Event Information</h2>
-                <p><strong>Event:</strong> Kicks Down and Award Concert</p>
-                <p><strong>Date:</strong> 27 December 2026</p>
-                <p><strong>Venue:</strong> High Grade Pub</p>
-                <p><strong>Ticket:</strong> GH₵30</p>
-                <p><strong>DJs:</strong> DJ Bona and DJ Sark</p>
+                <p>All the event details in one place.</p>
+            </div>
+            <div class="info-grid">
+                <article class="info-card"><h3>DATE & TICKET</h3><p>Sunday, 27 December 2026<br>Ticket: GH₵30</p></article>
+                <article class="info-card"><h3>LOCATION</h3><p>High Grade Pub</p></article>
+                <article class="info-card"><h3>DISC JOCKEYS</h3><p>DJ Bona & DJ Sark</p></article>
+                <article class="info-card"><h3>SPONSORS</h3><p>Fredrick's Apple Lounge<br>Fresh Kobby Gold Buying Agent</p></article>
+                <article class="info-card"><h3>ORGANIZERS</h3><p>Fredrick's Apple Lounge<br>Rash Kobby</p></article>
+                <article class="info-card"><h3>PRESENTED BY</h3><p>Container Boys</p></article>
             </div>
         </div>
     </section>
 
-    <section class="promoters">
+    <section class="section" id="promoters">
         <div class="wrap">
-            <h2>Our Promoters</h2>
-            <p>
-                Kweku Despite, 38 Kitchen, AMG Armani, McBenz, Mr Money,
-                Dr Aziz, FlyPee, Mr Boateng, All Container Boys,
-                4PF Makaveli and Simple Mission.
-            </p>
-
-            <h2>Our Sponsors</h2>
-            <p>Fredrick's Apple Lounge and Fresh Kobby Gold Buying Agent.</p>
-
-            <h2>Organizers</h2>
-            <p>Fredrick's Apple Lounge and Rash Kobby.</p>
+            <div class="section-head">
+                <div class="kicker">POWERING THE EVENT</div>
+                <h2>Our Promoters</h2>
+                <p>All Container Boys</p>
+            </div>
+            <ul class="promoters">
+                <li>Kweku Despite</li>
+                <li>38 Kitchen</li>
+                <li>AMG Armani</li>
+                <li>McBenz</li>
+                <li>Mr Money</li>
+                <li>Dr Aziz</li>
+                <li>FlyPee</li>
+                <li>Mr Boateng</li>
+                <li>4PF Makaveli</li>
+                <li>Simple Mission</li>
+            </ul>
         </div>
     </section>
 
@@ -158,70 +173,63 @@
         <div class="wrap">
             <h2>Support Your Favourite Nominee</h2>
             <p>Your vote makes a difference.</p>
-            <a href="#nominees" class="vote-button">CAST YOUR VOTE</a>
+            <a href="#nominees" class="button">CAST YOUR VOTE</a>
         </div>
     </section>
 </main>
 
 <footer class="footer">
     <div class="wrap">
-        <p>KICKS DOWN FESTIVAL 2026</p>
-        <p>© 2026 All Rights Reserved.</p>
+        <strong>KICKS DOWN FESTIVAL 2026</strong><br>
+        © 2026 All Rights Reserved.<br>
         <a href="{{ url_for('admin_login') }}">Admin Login</a>
     </div>
 </footer>
 
-<div class="modal hidden" id="voteModal">
-    <div class="dialog">
+<div class="modal" id="voteModal">
+    <form class="dialog" action="{{ url_for('vote') }}" method="POST">
         <button type="button" class="modal-close" onclick="closeVote()">×</button>
+        <div class="kicker">CAST YOUR VOTE</div>
         <h2>Cast Your Vote</h2>
         <p id="selectedNominee"></p>
 
-        <form action="{{ url_for('vote') }}" method="POST">
-            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-            <input type="hidden" name="category" id="voteCategory">
-            <input type="hidden" name="nominee" id="voteNominee">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="category" id="voteCategory">
+        <input type="hidden" name="nominee" id="voteNominee">
 
-            <label for="phone">Your Ghana Phone Number</label>
-            <input type="tel" id="phone" name="phone"
-                   placeholder="0241234567" required
-                   pattern="(\+233|233|0)[0-9]{9}">
+        <label for="phone">Your Ghana Phone Number</label>
+        <input type="tel" id="phone" name="phone"
+               placeholder="0241234567" required
+               pattern="(\+233|233|0)[0-9]{9}">
 
-            <p class="form-note">
-                One vote per phone number in each category.
-            </p>
-
-            <button type="submit" class="vote-button">
-                SUBMIT VOTE
-            </button>
-        </form>
-    </div>
+        <button type="submit" class="button full" {% if not voting_open %}disabled{% endif %}>
+            SUBMIT VOTE
+        </button>
+        <small>One vote per phone number in each category.</small>
+    </form>
 </div>
 
 <script>
+document.querySelectorAll('#navlinks a').forEach(a => {
+    a.addEventListener('click', () => document.getElementById('navlinks').classList.remove('open'));
+});
+
 function showCategory(category, button) {
     document.getElementById('junior').classList.toggle('hidden', category !== 'junior');
     document.getElementById('senior').classList.toggle('hidden', category !== 'senior');
-
-    document.querySelectorAll('.tab').forEach(tab => {
-        tab.classList.remove('active');
-    });
-
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
     button.classList.add('active');
 }
 
 function openVote(nominee, category) {
     document.getElementById('voteNominee').value = nominee;
     document.getElementById('voteCategory').value = category;
-    document.getElementById('selectedNominee').textContent =
-        'You are voting for ' + nominee;
-
+    document.getElementById('selectedNominee').textContent = 'You are voting for ' + nominee;
     document.getElementById('voteModal').style.display = 'flex';
-document.getElementById('voteModal').classList.remove('hidden');
 }
 
 function closeVote() {
-    document.getElementById('voteModal').classList.add('hidden');
+    document.getElementById('voteModal').style.display = 'none';
 }
 
 document.getElementById('voteModal').addEventListener('click', function(event) {
@@ -233,4 +241,3 @@ document.getElementById('voteModal').addEventListener('click', function(event) {
 
 </body>
 </html>
-
