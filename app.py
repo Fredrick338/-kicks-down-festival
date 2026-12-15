@@ -25,6 +25,7 @@ SENIOR = [
     {'name':'Trap God Cliff 800','image':'senior-5.jpg'},
     {'name':'Eric More','image':'senior-6.jpg'},
     {'name':'38 Young Carter','image':'senior-7.jpg'},
+    {'name':'SamB','image':'senior-8.jpg'},
 ]
 CATEGORIES = {'junior': JUNIOR, 'senior': SENIOR}
 
