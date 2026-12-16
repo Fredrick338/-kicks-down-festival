@@ -105,7 +105,7 @@ def vote():
     ip_hash=digest(request.remote_addr or 'unknown')
     with db() as con:
         recent=con.execute("SELECT COUNT(*) n FROM attempts WHERE ip_hash=? AND created_at > datetime('now','-10 minutes')",(ip_hash,)).fetchone()['n']
-        if recent >= 300:
+        if recent >= 500:
             flash('Too many attempts from this connection. Please try again later.', 'error')
             return redirect(url_for('home')+'#nominees')
         con.execute('INSERT INTO attempts(ip_hash,created_at) VALUES(?,?)',(ip_hash,now()))
