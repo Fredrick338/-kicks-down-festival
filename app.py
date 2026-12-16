@@ -19,7 +19,7 @@ JUNIOR = [
 ]
 SENIOR = [
     {'name':'FBG Maneski','image':'senior-1.jpg'},
-    {'name':'Mr. Siaw','image':'senior-2.jpg'},
+    {'name':'Mr Siaw','image':'senior-2.jpg.jpg'},
     {'name':'38 Okesse Wan','image':'senior-3.jpg'},
     {'name':'Real King Dave','image':'senior-4.jpg'},
     {'name':'Trap God Cliff 800','image':'senior-5.jpg'},
