@@ -221,14 +221,18 @@
                 {{ 'Junior Section' if category == 'junior' else 'Senior Section · Pressure King' }}
             </h3>
 
-            {% for row in rows %}
-                <div class="result-row">
-                    <span>{{ row.nominee }}</span>
-                    <strong>{{ row.votes }} votes</strong>
-                </div>
-            {% else %}
-                <p>No votes recorded yet.</p>
-            {% endfor %}
+           
+{% for row in rows %}
+    <div class="result-row">
+        <span>
+            {{ loop.index }}.
+            {{ row.nominee }}
+        </span>
+        <strong>{{ row.votes }} votes</strong>
+    </div>
+{% else %}
+    <p>No votes recorded yet.</p>
+{% endfor %}
 
         {% endfor %}
     </section>
